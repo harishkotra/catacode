@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080a0c" />
+    <meta name="description" content="CATACODE — autonomous AI explorers race through a reconstruction of the Paris Catacombs (1857 survey). Many minds. One way out." />
+    <title>CATACODE — Paris · Underground</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#leaderboard-anchor">Skip to live standings</a>
+
+    <div class="app" id="app">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <path d="M8 42V24C8 13 15 6 24 6s16 7 16 18v18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M14 42V25c0-7 4-12 10-12s10 5 10 12v17" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 3.4" opacity=".7" />
+            <path d="M24 16v22M19 23h10M18 29h12M19 35h10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          <div class="brand-text">
+            <p class="brand-kicker">Paris · Underground</p>
+            <h1 class="brand-title">Catacode</h1>
+          </div>
+          <p class="brand-tagline">Many minds. One way out.</p>
+        </div>
+
+        <div class="race-controls" role="group" aria-label="Race controls">
+          <button id="btn-start" class="btn btn-primary" type="button">Start the race</button>
+          <button id="btn-reset" class="btn" type="button">Reset</button>
+          <div class="speed" id="speed-group" role="radiogroup" aria-label="Simulation tempo">
+            <span class="speed-label" aria-hidden="true">Tempo</span>
+            <button type="button" class="speed-btn" role="radio" aria-checked="false" tabindex="-1" data-speed="1">1×</button>
+            <button type="button" class="speed-btn" role="radio" aria-checked="false" tabindex="-1" data-speed="2">2×</button>
+            <button type="button" class="speed-btn" role="radio" aria-checked="false" tabindex="-1" data-speed="4">4×</button>
+            <button type="button" class="speed-btn" role="radio" aria-checked="false" tabindex="-1" data-speed="8">8×</button>
+            <button type="button" class="speed-btn" role="radio" aria-checked="true" tabindex="0" data-speed="16">16×</button>
+          </div>
+        </div>
+
+        <div class="topbar-side">
+          <p class="clock" aria-label="Race clock">
+            <span class="clock-label">Race clock</span>
+            <strong id="race-clock">00:00.0</strong>
+          </p>
+          <button id="btn-about" class="btn btn-ghost" type="button">Sources &amp; method</button>
+        </div>
+      </header>
+
+      <div class="statusline" id="statusline" data-state="ready">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Preparing the descent…</span>
+      </div>
+
+      <main class="layout">
+        <aside class="panel leaderboard-panel" aria-labelledby="standings-title">
+          <div class="panel-head">
+            <p class="panel-kicker">Live standings</p>
+            <h2 id="standings-title" class="panel-title">Who gets out?</h2>
+            <p class="panel-note" id="standings-note">
+              Pick a racer to light only the corridors they have walked.
+            </p>
+          </div>
+          <span id="leaderboard-anchor" class="anchor" tabindex="-1"></span>
+          <ol id="leaderboard" class="leaderboard" aria-live="off"></ol>
+          <p class="empty-note" id="leaderboard-empty" hidden></p>
+
+          <section class="feed" aria-labelledby="feed-title">
+            <div class="feed-head">
+              <h3 id="feed-title" class="feed-title">Field log</h3>
+              <span class="feed-count" id="feed-count"></span>
+            </div>
+            <ol id="feed-list" class="feed-list"></ol>
+            <p class="empty-note" id="feed-empty">Choices, dead ends, encounters and exits will be logged here.</p>
+          </section>
+        </aside>
+
+        <section class="stage" aria-label="Race map">
+          <div class="stage-inner">
+            <canvas
+              id="map"
+              tabindex="0"
+              role="img"
+              aria-label="Map of the Paris Catacombs sector: an 1857 survey network of real galleries in bone white, with three invented extensions in dashed teal. Racer markers and their trails move across it. Use arrow keys to pan, plus and minus to zoom, zero to recentre."
+            ></canvas>
+
+            <div class="map-view" aria-live="off">
+              <span class="map-view-label" id="map-view-label">Map · All racers</span>
+              <button type="button" id="btn-show-all" class="link-btn" hidden>Show all</button>
+            </div>
+
+            <div class="zoom-controls" role="group" aria-label="Map view controls">
+              <button type="button" id="zoom-in" class="zoom-btn" aria-label="Zoom in" title="Zoom in (+)">+</button>
+              <button type="button" id="zoom-out" class="zoom-btn" aria-label="Zoom out" title="Zoom out (−)">−</button>
+              <button type="button" id="zoom-fit" class="zoom-btn zoom-fit" aria-label="Recentre the map" title="Recentre (0)">Fit</button>
+            </div>
+
+            <div class="winner-banner" id="winner-banner" hidden>
+              <span class="winner-star" aria-hidden="true">★</span>
+              <span class="winner-text" id="winner-text"></span>
+            </div>
+
+            <div class="legend" aria-label="Map legend">
+              <span class="legend-item"><span class="sw sw-real" aria-hidden="true"></span>Relevé 1857</span>
+              <span class="legend-item"><span class="sw sw-fiction" aria-hidden="true"></span>Fictional extension</span>
+              <span class="legend-item"><span class="sw sw-start" aria-hidden="true"></span>Entrance</span>
+              <span class="legend-item"><span class="sw sw-exit" aria-hidden="true"></span>Exit</span>
+            </div>
+
+            <p class="map-hint" id="map-hint">Drag to pan · scroll or pinch to zoom · select a racer to see only what they know</p>
+          </div>
+        </section>
+
+        <aside class="panel config-panel" aria-labelledby="racers-title">
+          <div class="panel-head">
+            <p class="panel-kicker">Racers</p>
+            <h2 id="racers-title" class="panel-title">Minds &amp; models</h2>
+            <p class="panel-note">
+              Add two to six racers. Each runs the keyless built-in navigator or a System One decision model on its own endpoint — mix as many as you like.
+            </p>
+          </div>
+          <p class="pending-note" id="pending-note" hidden>A change is waiting — press <strong>Reset</strong> to apply it to the race.</p>
+          <div id="agent-cards" class="agent-cards"></div>
+          <div class="config-actions">
+            <button type="button" id="btn-add-agent" class="btn btn-small">+ Add a racer / model</button>
+            <span class="config-limit" id="agent-limit">2 of 6</span>
+          </div>
+          <p class="privacy-note">
+            <strong>Privacy:</strong> API keys live only in this tab's memory. Nothing is saved, logged or sent anywhere except the endpoint you enter. Local bot racers never touch the network.
+          </p>
+          <p class="privacy-note">
+            <strong>Fairness:</strong> every racer receives the same kind of briefing — numbered exits, corridor lengths, an exit bearing, and only their own memory. Decision calls pause the race clock while a model thinks; unreachable models fall back to the built-in navigator after an error or 20 s.
+          </p>
+          <p class="built-by">
+            <span>Built by <a href="https://harishkotra.me" target="_blank" rel="noopener noreferrer">Harish Kotra</a></span>
+            <span aria-hidden="true">·</span>
+            <a href="https://dailybuild.xyz" target="_blank" rel="noopener noreferrer">Checkout my other builds</a>
+          </p>
+        </aside>
+      </main>
+    </div>
+
+    <div id="sr-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <dialog id="about-dialog" closedby="any" aria-labelledby="about-title">
+      <div class="dialog-head">
+        <div>
+          <p class="panel-kicker">Sources &amp; method</p>
+          <h1 id="about-title" class="dialog-title">What is under the map</h1>
+        </div>
+        <button type="button" id="btn-close-about" class="btn btn-ghost btn-small" aria-label="Close sources and method">Close</button>
+      </div>
+      <div class="dialog-body">
+        <section aria-labelledby="about-reconstruction">
+          <h2 id="about-reconstruction">The reconstructed network</h2>
+          <p>
+            The <strong>bone-white galleries</strong> are vectorised from the public-domain 1857 <em>Plan des catacombes de Paris</em>,
+            surveyed by the géomètres of the Inspection générale des carrières and drawn under the direction of the mining engineers
+            (BnF / Wikimedia Commons scan, 6966 × 4388 px). A 2100 × 1400 px sector around the ossuary was cleaned by colour,
+            thinned to a one-pixel skeleton, traced into a graph and simplified. Junctions, loops and dead ends therefore follow the
+            irregular shapes of the historical survey rather than a regular maze.
+          </p>
+          <ul>
+            <li><strong>Scale:</strong> ≈ 3.3 px per metre, read from the plan's graphic scale bar — the mapped sector is roughly 650 × 440 m; the reconstructed real galleries total about 13.3 km (plus 0.36 km of fictional extensions). Distances in the game are approximate, corridors follow the scan's centre-lines and widths are exaggerated for legibility.</li>
+            <li><strong>Start and finish:</strong> placed at the north-east and south-west limits of the sector to echo the real descent near Denfert-Rochereau (1 avenue du Colonel Henri Rol-Tanguy) and the exit at 36 rue Rémy Dumoncel. Both positions are approximate.</li>
+            <li><strong>Labels kept from the plan:</strong> the <em>Catacombes</em> ossuary gallery (the long corridor beneath the 1857 lettering) and the note “Eaux venues à jour le 4 avril 1837”.</li>
+            <li><strong>Known limits:</strong> automatic vectorisation drops some tiny rooms and can leave small artefacts; this is a playable reconstruction, not a surveying document.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="about-fiction">
+          <h2 id="about-fiction">The invented extensions</h2>
+          <p>
+            Everything drawn in <strong>dashed teal</strong> is fiction, added so the race has tempting detours near the start, below the ossuary
+            and beside the exit. These corridors do not appear on any historical map:
+          </p>
+          <ul>
+            <li><strong>Carrières des Oubliés</strong> — a loop and a chamber south of the ossuary, linking two real junctions.</li>
+            <li><strong>La Fausse Sortie</strong> — a dead-end gallery reached near the real exit; its chamber looks promising and is not.</li>
+            <li><strong>Galerie du Chaudron</strong> — a loop with a spur just north of the entrance.</li>
+          </ul>
+          <p>Decision models are told which corridors are <em>invented extensions</em>; local racers treat them like any other gallery.</p>
+        </section>
+
+        <section aria-labelledby="about-minds">
+          <h2 id="about-minds">The minds in the dark</h2>
+          <p>
+            <strong>Keyless racers.</strong> Any racer can run one online exploration algorithm with a chosen temperament — Bold, Methodical
+            or Thorough. Each remembers only the corridors it has walked; a junction with an unwalked corridor is a frontier. It rates frontiers by
+            known walking distance plus a share of the straight-line gap to the exit (Methodical trusts that gap most, Bold least), walks back through
+            known galleries to the best frontier, and picks an unexplored exit towards the exit-bearing (long-gallery bias for Bold, short-step
+            bias for Methodical and Thorough). Exhaustive frontier search guarantees an exit without any map data.
+          </p>
+          <p>
+            <strong>System One models.</strong> Add as many racers as you need and point each one at <em>System One model</em> with its own decision endpoint.
+            CATACODE makes no chat calls: at a junction it POSTs one <code>state</code> plus a single multiple-choice <code>question</code> to
+            <code>/v1/systemone</code>, the System One API served by Ollama 0.40+ for models whose capability is <code>decision</code> (for example
+            <code>ollama run tev1:0.8b</code>, or any compatible gateway). The question's criteria are the numbered exits with compass heading, turn,
+            length, terrain and whether the racer has walked them; the state carries the junction, the approximate exit bearing and distance, and the
+            racer's own notes. The model answers with a key and a probability distribution — no prose, no chat template, no conversation. Dead ends need no call.
+          </p>
+          <ul>
+            <li>All racers get the same environmental information; there is no communication, combat or inventory.</li>
+            <li>The race clock freezes while any decision model is working, so latency is never punished.</li>
+            <li>If a call fails, times out (20 s) or returns an unusable answer, that racer falls back to its built-in navigator and the fallback is shown in the field log.</li>
+            <li>API keys are optional for local models and stay in page memory. They are never written to storage, analytics or logs.</li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="about-sources">
+          <h2 id="about-sources">Sources &amp; credits</h2>
+          <ul class="source-list">
+            <li>
+              <a href="https://commons.wikimedia.org/wiki/File:Plan_cata_paris_1857_jms.jpg" target="_blank" rel="noopener noreferrer">Plan des catacombes de Paris, 1857</a>
+              — Inspection générale des carrières / ingénieurs des mines; scan via Wikimedia Commons (BnF), public domain. Used for the vector network and the faded underlay.
+            </li>
+            <li>
+              <a href="https://commons.wikimedia.org/wiki/File:Plan_des_catacombes_de_Paris_dress%C3%A9_par_les_g%C3%A9om%C3%A8tres_de_l%27inspection_g%C3%A9n%C3%A9rale_des_carri%C3%A8res_sous_la_direction_des_ing%C3%A9nieurs_des_mines_1857_-_btv1b84444728.jpg" target="_blank" rel="noopener noreferrer">Alternate BnF scan of the 1857 plan</a>
+              — consulted for detail checks.
+            </li>
+            <li>
+              <a href="https://www.catacombes.paris.fr/" target="_blank" rel="noopener noreferrer">Catacombes de Paris — official site</a>
+              — visitor information (1.5 km circuit, access at Denfert-Rochereau, exit on rue Rémy Dumoncel); no official map is bundled.
+            </li>
+            <li>
+              Typefaces: Cormorant Garamond, IBM Plex Mono and IBM Plex Sans (SIL Open Font License), bundled offline via Fontsource.
+            </li>
+          </ul>
+          <p class="dialog-foot">CATACODE is a self-contained prototype: one static page, no accounts, no analytics, no server-side storage.</p>
+        </section>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

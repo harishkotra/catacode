@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Local writing & social drafts (not part of the app)
+content/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.vite/
+
+# Environment & local config
+.env
+.env.*
+!.env.example
+*.local
+
+# Editor & OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Test output
+coverage/
+.nyc_output/
+
+# Python cache (network build script)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
