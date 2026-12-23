@@ -10,6 +10,8 @@ Racers can run the **built-in, keyless navigator**, or a **System One decision m
 - **No chat templates, prompts or conversation history.**
 - **Works fully offline** when all racers use the built-in navigator.
 
+<img width="1869" height="1013" alt="FireShot Capture 006 - CATACODE — Paris · Underground - localhost" src="https://github.com/user-attachments/assets/849a8833-e27d-4244-8ae6-2e6976688add" />
+
 ---
 
 ## Contents
